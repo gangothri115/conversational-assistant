@@ -234,8 +234,61 @@ export const processMessages = async () => {
 
       setConversationItems([...conversationItems])
 
+      // Automatically render product cards after fetching products.
+      if (data.name === 'get_products') {
+        const products = toolCallResult?.products || []
+        if (products.length > 0) {
+          const component = {
+            name: 'carousel',
+            children: products.map((product: any) => ({
+              name: 'item',
+              id: product.id,
+              item_name: product.item_name || product.name || 'Product',
+              primary_image: product.primary_image || product.image || '',
+              description: product.description || '',
+              price: Number(product.price || 0),
+            weight: product.weight ?? null,
+            dimensions: product.dimensions ?? null
+            }))
+          }
+          const uiArguments = { component }
+          chatMessages.push({
+            type: 'function_call',
+            status: 'completed',
+            id: `${data.callId}-product-ui`,
+            name: 'generate_ui',
+            arguments: JSON.stringify(uiArguments),
+            parsedArguments: uiArguments,
+            output: JSON.stringify(uiArguments)
+          })
+          chatMessages.push({
+            type: 'message',
+            role: 'assistant',
+            content: 'Here are the available products. You can add any product to your cart.'
+          })
+        } else {
+          chatMessages.push({
+            type: 'message',
+            role: 'assistant',
+            content: 'I could not find any products right now.'
+          })
+        }
+        setChatMessages([...chatMessages])
+      }
       // Automatically render order cards after fetching orders.
-      if (data.name === 'get_orders') {
+      else if (data.name === 'get_orders') {
+        const latestUser = [...conversationItems].reverse().find(
+          (item: any) => item.role === 'user'
+        )
+        const latestText = typeof latestUser?.content === 'string'
+          ? latestUser.content.toLowerCase()
+          : ''
+
+        const orderAction =
+          /complaint|claim|problem|issue/i.test(latestText) ? 'complaint' :
+          /return|refund/i.test(latestText) ? 'return' :
+          /cancel/i.test(latestText) ? 'cancel' : 'view'
+
         const orders = toolCallResult?.orders || []
 
         if (orders.length > 0) {
@@ -247,7 +300,8 @@ export const processMessages = async () => {
               total: order.total,
               status: order.status,
               date: order.date,
-              products: order.products
+              products: order.products,
+              action: orderAction
             }))
           }
 

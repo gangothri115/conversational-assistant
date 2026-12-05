@@ -56,3 +56,9 @@ __pycache__/
 
 # Debug files
 *_debug.txt
+
+# Temporary code backups
+*.pre-fix
+*.pre-fix*
+*.quick-backup
+*.hook-backup

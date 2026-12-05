@@ -4,6 +4,7 @@ import { Item } from '@/lib/assistant'
 import React, { useEffect, useRef, useState } from 'react'
 import ToolCall from './tool-call'
 import Message from './message'
+import ThemeToggle from './theme-toggle'
 
 interface ChatProps {
   items: Item[]
@@ -23,8 +24,11 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage }) => {
   }, [items])
 
   return (
-    <div className="flex justify-center items-center size-full">
+    <div className="flex justify-center items-center size-full bg-[#10131b] text-[#dce1eb]">
       <div className="flex grow flex-col h-full max-w-[750px] gap-2">
+        <div className="flex justify-end px-5 pt-3">
+          <ThemeToggle />
+        </div>
         <div className="h-[90vh] overflow-y-scroll px-10">
           <div className="space-y-1 pt-4 ">
             {items.map((item, index) => (
@@ -44,7 +48,7 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage }) => {
         </div>
         {items.length === 1 && items[0].type === 'message' && items[0].role === 'assistant' && (
           <div className="px-4 md:px-10 pb-3">
-            <p className="text-sm font-semibold text-gray-700 mb-2">
+            <p className="text-sm font-semibold text-gray-300 mb-2">
               What would you like to do?
             </p>
             <div className="flex flex-wrap gap-2">
@@ -59,7 +63,7 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage }) => {
                 <button
                   key={label}
                   onClick={() => onSendMessage(prompt)}
-                  className="rounded-full border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-200 transition"
+                  className="rounded-full border border-[#394153] bg-[#202532] px-3 py-2 text-sm text-gray-200 hover:bg-[#30394b] hover:border-violet-400 transition"
                 >
                   {label}
                 </button>
@@ -71,7 +75,7 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage }) => {
         <div className="flex-1 p-4 px-4 md:px-10">
           <div className="flex items-center">
             <div className="flex w-full items-center">
-              <div className="flex w-full flex-col gap-1.5 rounded-[26px] p-1.5 transition-colors bg-white">
+              <div className="flex w-full flex-col gap-1.5 rounded-[26px] border border-[#394153] p-1.5 transition-colors bg-[#202532] shadow-lg">
                 <div className="flex items-center gap-1.5 md:gap-2 pl-4">
                   <div className="flex min-w-0 flex-1 flex-col">
                     <textarea
@@ -80,7 +84,7 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage }) => {
                       dir="auto"
                       rows={1}
                       placeholder="Send message"
-                      className="m-0 resize-none border-0 focus:outline-none text-sm bg-transparent px-0 py-2 max-h-[20dvh]"
+                      className="m-0 w-full resize-none border-0 focus:outline-none focus:ring-0 text-sm text-gray-100 placeholder:text-gray-500 bg-transparent px-0 py-2 max-h-[20dvh]"
                       value={inputMessageText}
                       onChange={e => setinputMessageText(e.target.value)}
                       onKeyDown={e => {
@@ -95,7 +99,7 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage }) => {
                   <button
                     disabled={!inputMessageText}
                     data-testid="send-button"
-                    className="flex size-8 items-center justify-center rounded-full bg-black text-white transition-colors hover:opacity-70 focus-visible:outline-none focus-visible:outline-black disabled:bg-[#D7D7D7] disabled:text-[#f4f4f4] disabled:hover:opacity-100"
+                    className="flex size-8 items-center justify-center rounded-full bg-violet-600 text-white transition-colors hover:bg-violet-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 disabled:bg-[#394153] disabled:text-gray-500 disabled:hover:opacity-100"
                     onClick={() => {
                       onSendMessage(inputMessageText)
                       setinputMessageText('')

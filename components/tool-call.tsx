@@ -106,6 +106,8 @@ const ToolCall: React.FC<FunctionCallProps> = ({
     setShowJSON(!showJSON)
   }
 
+  if (functionCall.name !== 'generate_ui') return null
+
   return (
     <div className="flex justify-start pt-8">
       {(() => {

@@ -1,96 +1,203 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: 222 22% 9%;
+  --foreground: 220 15% 88%;
+  --card: 222 20% 13%;
+  --card-foreground: 220 15% 88%;
+  --popover: 222 20% 13%;
+  --popover-foreground: 220 15% 88%;
+  --primary: 252 85% 70%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 222 17% 19%;
+  --secondary-foreground: 220 15% 88%;
+  --muted: 222 17% 19%;
+  --muted-foreground: 220 10% 65%;
+  --accent: 252 40% 24%;
+  --accent-foreground: 220 15% 94%;
+  --destructive: 0 65% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 222 14% 25%;
+  --input: 222 14% 23%;
+  --ring: 252 85% 70%;
+  --chart-1: 252 85% 70%;
+  --chart-2: 180 60% 55%;
+  --chart-3: 35 85% 65%;
+  --chart-4: 300 65% 68%;
+  --chart-5: 145 55% 55%;
+  --radius: 0.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: hsl(var(--border));
+}
+
+html, body {
+  min-height: 100%;
+  background: #10131b;
+  color: #dce1eb;
+  font-family: var(--font-geist-sans);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-geist-sans);
+  margin: 0;
 }
 
 .font-mono, pre, code {
   font-family: var(--font-geist-mono) !important;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+::selection {
+  background: #6552a8;
+  color: white;
 }
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 20 14.3% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 20 14.3% 4.1%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 20 14.3% 4.1%;
-    --primary: 24 9.8% 10%;
-    --primary-foreground: 60 9.1% 97.8%;
-    --secondary: 60 4.8% 95.9%;
-    --secondary-foreground: 24 9.8% 10%;
-    --muted: 60 4.8% 95.9%;
-    --muted-foreground: 25 5.3% 44.7%;
-    --accent: 60 4.8% 95.9%;
-    --accent-foreground: 24 9.8% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 20 5.9% 90%;
-    --input: 20 5.9% 90%;
-    --ring: 20 14.3% 4.1%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-  }
-  .dark {
-    --background: 20 14.3% 4.1%;
-    --foreground: 60 9.1% 97.8%;
-    --card: 20 14.3% 4.1%;
-    --card-foreground: 60 9.1% 97.8%;
-    --popover: 20 14.3% 4.1%;
-    --popover-foreground: 60 9.1% 97.8%;
-    --primary: 60 9.1% 97.8%;
-    --primary-foreground: 24 9.8% 10%;
-    --secondary: 12 6.5% 15.1%;
-    --secondary-foreground: 60 9.1% 97.8%;
-    --muted: 12 6.5% 15.1%;
-    --muted-foreground: 24 5.4% 63.9%;
-    --accent: 12 6.5% 15.1%;
-    --accent-foreground: 60 9.1% 97.8%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 12 6.5% 15.1%;
-    --input: 12 6.5% 15.1%;
-    --ring: 24 5.7% 82.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
+input, textarea, select {
+  color-scheme: dark;
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+input::placeholder, textarea::placeholder {
+  color: #858da0;
+}
+
+button {
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+/* Dark styling for existing components that use light Tailwind classes */
+.dark .bg-white {
+  background-color: #202532 !important;
+}
+
+.dark .bg-gray-50 {
+  background-color: #191e29 !important;
+}
+
+.dark .bg-gray-100,
+.dark .bg-gray-200 {
+  background-color: #252b39 !important;
+}
+
+.dark .text-black,
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-gray-700,
+.dark .text-zinc-900 {
+  color: #e1e6f0 !important;
+}
+
+.dark .text-gray-600,
+.dark .text-gray-500,
+.dark .text-zinc-600 {
+  color: #a6afc0 !important;
+}
+
+.dark .border-gray-200,
+.dark .border-gray-300,
+.dark .border-gray-400 {
+  border-color: #394153 !important;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #191e29;
+  color: #e1e6f0;
+  border-color: #394153;
+}
+
+.dark .shadow-md,
+.dark .shadow-lg {
+  --tw-shadow-color: rgb(0 0 0 / 25%);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #151923;
+}
+::-webkit-scrollbar-thumb {
+  background: #394153;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #59647b;
+}
+
+
+/* LIGHT THEME OVERRIDES */
+html.light {
+  color-scheme: light;
+  --background: 220 20% 97%;
+  --foreground: 222 25% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 25% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 25% 15%;
+  --primary: 252 75% 55%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 15% 92%;
+  --secondary-foreground: 222 25% 15%;
+  --muted: 220 15% 92%;
+  --muted-foreground: 220 10% 42%;
+  --accent: 252 50% 94%;
+  --accent-foreground: 252 50% 30%;
+  --border: 220 13% 86%;
+  --input: 220 13% 86%;
+  --ring: 252 75% 55%;
+}
+
+html.light body {
+  background: #f5f6fa;
+  color: #202536;
+}
+
+html.light .bg-\[\#10131b\] {
+  background-color: #f5f6fa !important;
+}
+
+html.light .bg-\[\#202532\],
+html.light .bg-\[\#202532\] * {
+  color: inherit;
+}
+
+html.light .bg-\[\#202532\] {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-\[\#293143\] {
+  background-color: #e9edf5 !important;
+  color: #202536 !important;
+}
+
+html.light .border-\[\#394153\] {
+  border-color: #d9deea !important;
+}
+
+html.light .text-gray-100,
+html.light .text-gray-200 {
+  color: #30394b !important;
+}
+
+html.light .text-gray-300,
+html.light .text-gray-400 {
+  color: #596579 !important;
+}
+
+html.light .hover\:bg-\[\#30394b\]:hover {
+  background-color: #e9eaf5 !important;
+}
+
+html.light input,
+html.light textarea,
+html.light select {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #202536;
 }

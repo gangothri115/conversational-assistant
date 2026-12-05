@@ -42,6 +42,42 @@ export const products: Product[] = [
     image: 'cl-CE7902.webp',
     weight: 2.0,
     dimensions: '25cm x 20cm x 10cm'
+  },
+  {
+    id: 'gpu-AI4080',
+    name: 'NeuroCore AI Graphics Card',
+    price: 899.99,
+    description: 'High-performance graphics card designed for AI workloads, deep learning, and advanced graphics processing.',
+    image: 'acc-MLC82.webp',
+    weight: 1.2,
+    dimensions: '28cm x 12cm x 4cm'
+  },
+  {
+    id: 'cool-FAN120',
+    name: 'ArcticFlow CPU Cooling System',
+    price: 129.99,
+    description: 'Efficient cooling system that helps maintain stable temperatures during demanding computing tasks.',
+    image: 'cl-CE7902.webp',
+    weight: 0.8,
+    dimensions: '15cm x 15cm x 6cm'
+  },
+  {
+    id: 'board-X700',
+    name: 'NexGen X700 Motherboard',
+    price: 349.99,
+    description: 'Modern motherboard with high-speed expansion support and reliable performance for workstation builds.',
+    image: 'mb-NE9000.webp',
+    weight: 1.5,
+    dimensions: '30cm x 24cm x 3cm'
+  },
+  {
+    id: 'chip-NEURAL5',
+    name: 'NeuralBoost Computing Chip',
+    price: 549.99,
+    description: 'Compact computing accelerator built to speed up machine learning and parallel processing tasks.',
+    image: 'qt-24X553.webp',
+    weight: 0.3,
+    dimensions: '6cm x 6cm x 1cm'
   }
 ]
 

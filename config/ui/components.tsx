@@ -10,42 +10,36 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table'
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
 import { ChartConfig, ChartContainer } from '@/components/ui/chart'
 import { getComponent } from '@/lib/components-mapping'
-import { addToCart, selectOrder, cancelOrder } from '@/config/user-actions'
+import {
+  addToCart,
+  selectOrder,
+  cancelOrder,
+  submitProductRequest
+} from '@/config/user-actions'
 import { Button } from '@/components/ui/button'
 
 const formatKey = (key: string) =>
   key.toLowerCase().replace(/[^a-zA-Z0-9]/g, '_')
 
-const getChartConfig = (columns: { label: string; value: number }[]) => {
-  const config: ChartConfig = {}
+const getChartConfig = (): ChartConfig => ({
+  value: {
+    label: 'Value',
+    color: '#8b5cf6'
+  }
+})
 
-  columns.forEach((item: { label: string; value: number }) => {
-    config[formatKey(item.label)] = {
-      label: item.label,
-      color: '#ffffff'
-    }
-  })
-
-  return config
-}
-
-const getChartData = (columns: { label?: string; value?: string }[]) => {
+const getChartData = (columns: { label?: string; value?: string | number }[]) => {
   return columns
-    .filter(item => !!item.label)
-    .map((item: { label?: string; value?: string }, index: number) => {
-      if (!item.label) {
-        throw new Error('Label is required')
-      }
-      return {
-        id: index,
-        label: item.label,
-        value: item.value !== undefined ? parseFloat(item.value) : 0,
-        fill: '#000000'
-      }
-    })
+    .filter(item => item.label && item.value !== undefined && item.value !== '')
+    .map((item, index) => ({
+      id: index,
+      label: String(item.label),
+      value: Number(item.value)
+    }))
+    .filter(item => Number.isFinite(item.value))
 }
 
 export const HeaderComponent = ({ content }: { content?: string }) => {
@@ -57,28 +51,52 @@ export const HeaderComponent = ({ content }: { content?: string }) => {
 }
 
 export const BarChartComponent = ({
-  columns
+  columns,
+  title
 }: {
-  columns?: { label?: string; value?: string }[]
+  columns?: { label?: string; value?: string | number }[]
+  title?: string
 }) => {
-  if (!columns) return null
+  if (!columns?.length) return null
+
   const chartData = getChartData(columns)
-  const chartConfig = getChartConfig(chartData)
+
+  if (!chartData.length) {
+    return <p className="p-4 text-sm text-muted-foreground">No valid numerical data available.</p>
+  }
+
   return (
-    <ChartContainer config={chartConfig} className="">
-      <BarChart accessibilityLayer data={chartData}>
-        <CartesianGrid vertical={false} />
-        <XAxis
-          dataKey="label"
-          tickLine={false}
-          tickMargin={10}
-          axisLine={false}
-          padding={{ left: 10, right: 10 }}
-        />
-        <YAxis orientation="left" width={24} />
-        <Bar dataKey="value" fill="#1A535C" radius={6} barSize={30} />
-      </BarChart>
-    </ChartContainer>
+    <div className="w-full rounded-xl border border-border bg-card p-4 text-card-foreground">
+      {title && <h3 className="mb-4 text-base font-semibold">{title}</h3>}
+      <ChartContainer config={getChartConfig()} className="min-h-[260px] w-full">
+        <BarChart accessibilityLayer data={chartData} margin={{ top: 10, right: 12, left: 0, bottom: 8 }}>
+          <CartesianGrid vertical={false} strokeDasharray="3 3" />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            tickMargin={10}
+          />
+          <YAxis orientation="left" width={45} />
+          <Tooltip
+            cursor={{ fill: 'hsl(var(--muted))', opacity: 0.35 }}
+            contentStyle={{
+              backgroundColor: 'hsl(var(--card))',
+              border: '1px solid hsl(var(--border))',
+              borderRadius: '8px',
+              color: 'hsl(var(--foreground))'
+            }}
+            formatter={(value) => [value, 'Value']}
+          />
+          <Bar
+            dataKey="value"
+            fill="var(--color-value)"
+            radius={[6, 6, 0, 0]}
+            barSize={38}
+          />
+        </BarChart>
+      </ChartContainer>
+    </div>
   )
 }
 
@@ -114,42 +132,61 @@ export const ItemComponent = ({
   item_name,
   primary_image,
   description,
-  price
+  price,
+  isCompared = false,
+  onCompareToggle
 }: any) => (
-  <div className="flex flex-col mb-3 gap-2 justify-between border border-gray-200 bg-gray-50 p-4 rounded-lg flex-shrink-0 w-52 h-96 overflow-x-auto">
-    <div className="flex flex-col">
-      <div className="aspect-h-1 aspect-w-1 rounded-lg overflow-hidden text-center h-48">
-        {primary_image && primary_image.match(/\.(jpeg|jpg|gif|png|webp)$/) ? (
-          <img
-            src={`/imgs/${primary_image}`}
-            alt={item_name || 'Product Image'}
-            className="w-full h-auto object-cover object-center rounded-lg"
-          />
-        ) : (
-          <div className="animate-pulse bg-gray-200 h-full w-full rounded-lg"></div>
-        )}
-      </div>
-      <div className="flex flex-col gap-1 justify-start">
-        <h3 className="text-sm font-semibold text-gray-700 line-clamp-2">
-          {item_name ?? ''}
-        </h3>
-        <p className="text-xs text-gray-500 line-clamp-3">
-          {description ?? ''}
-        </p>
-      </div>
+  <div className="flex flex-col gap-3 border border-border bg-card text-card-foreground p-4 rounded-xl flex-shrink-0 w-56 min-h-[420px]">
+    <div className="h-40 w-full flex-shrink-0 overflow-hidden rounded-lg">
+      {primary_image && /\.(jpeg|jpg|gif|png|webp)$/i.test(primary_image) ? (
+        <img
+          src={primary_image.startsWith('http') || primary_image.startsWith('/')
+            ? primary_image
+            : `/imgs/${primary_image}`}
+          alt={item_name || 'Product Image'}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <div className="bg-muted h-full w-full rounded-lg" />
+      )}
     </div>
-    <div className="flex justify-start">
-      {typeof price === 'number' && !isNaN(price) ? (
-        <span className="font-medium text-gray-900">${price.toFixed(2)}</span>
-      ) : null}
+
+    <div className="flex flex-col gap-2 flex-1">
+      <h3 className="text-sm font-semibold leading-5 line-clamp-2 min-h-10">
+        {item_name ?? ''}
+      </h3>
+      <p className="text-xs text-muted-foreground leading-5 line-clamp-3 min-h-[60px]">
+        {description ?? ''}
+      </p>
     </div>
-    <Button size="sm" onClick={() => addToCart(id)}>
-      Add to cart
-    </Button>
+
+    <div className="mt-auto flex flex-col gap-3">
+      <span className="font-semibold text-base">
+        {typeof price === 'number' && Number.isFinite(price)
+          ? `$${price.toFixed(2)}`
+          : 'Price unavailable'}
+      </span>
+
+      <label className="flex items-center gap-2 text-xs cursor-pointer">
+        <input
+          type="checkbox"
+          checked={isCompared}
+          onChange={() => onCompareToggle?.(id)}
+          className="h-4 w-4 accent-violet-600"
+        />
+        Compare
+      </label>
+
+      <Button size="sm" onClick={() => addToCart(id, item_name)}>
+        Add to cart
+      </Button>
+    </div>
   </div>
 )
 
-export const OrderComponent = ({ id, total, date, status, products }: any) => (
+export const OrderComponent = ({
+  id, total, date, status, products, action = 'view'
+}: any) => (
   <div className="flex flex-col gap-2 mb-3">
     <div className="flex flex-col justify-between rounded-lg border bg-white p-4 w-[min(90vw,24rem)] min-h-72 flex-shrink-0">
       <div className="flex flex-col gap-2">
@@ -203,8 +240,13 @@ export const OrderComponent = ({ id, total, date, status, products }: any) => (
       </div>
     </div>
     <div className="flex justify-start">
-      <Button size="sm" onClick={() => selectOrder({ id, total, date, status, products })}>
-        Select order to cancel
+      <Button
+        size="sm"
+        onClick={() => selectOrder({ id, total, date, status, products }, action)}
+      >
+        {action === 'return' ? 'Select order to return' :
+         action === 'complaint' ? 'Select order for complaint' :
+         action === 'cancel' ? 'Select order to cancel' : 'Select order'}
       </Button>
     </div>
   </div>
@@ -282,6 +324,128 @@ export const CancellationForm = ({ order }: any) => {
   )
 }
 
+const ProductRequestForm = ({
+  order,
+  action
+}: {
+  order: any
+  action: 'return' | 'complaint'
+}) => {
+  const products = order.products || []
+  const [selectedProductId, setSelectedProductId] = React.useState(
+    products[0]?.item?.id || ''
+  )
+  const [details, setDetails] = React.useState('')
+  const [submitting, setSubmitting] = React.useState(false)
+  const submittedRef = React.useRef(false)
+
+  const selectedProduct = products.find(
+    (entry: any) => (entry.item?.id || entry.id) === selectedProductId
+  )
+  const productName = selectedProduct?.item?.item_name || 'Selected product'
+
+  const submit = async () => {
+    if (!selectedProductId || !details.trim() || submitting || submittedRef.current) return
+    submittedRef.current = true
+    setSubmitting(true)
+    try {
+      await submitProductRequest(
+        order.id,
+        selectedProductId,
+        productName,
+        action,
+        details.trim()
+      )
+    } catch (error) {
+      submittedRef.current = false
+      throw error
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="w-full max-w-xl rounded-xl border bg-white p-5 shadow-md">
+      <h3 className="text-lg font-semibold text-gray-900">
+        {action === 'return' ? 'Select product to return' : 'Select product for complaint'}
+      </h3>
+      <p className="mt-1 text-sm text-gray-600">Order #{order.id}</p>
+
+      <div className="mt-4 space-y-2">
+        {products.map((entry: any, index: number) => {
+          const product = entry.item || entry
+          const productId = product.id || entry.id
+          const selected = selectedProductId === productId
+
+          return (
+            <button
+              type="button"
+              key={productId || index}
+              onClick={() => setSelectedProductId(productId)}
+              className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left ${
+                selected ? 'border-black bg-gray-100' : 'border-gray-200'
+              }`}
+            >
+              <input type="radio" checked={selected} readOnly />
+              {product.primary_image || product.image ? (
+                <img
+                  src={
+                    (product.primary_image || product.image).startsWith('http') ||
+                    (product.primary_image || product.image).startsWith('/')
+                      ? product.primary_image || product.image
+                      : `/imgs/${product.primary_image || product.image}`
+                  }
+                  alt={product.item_name || product.name || 'Product'}
+                  className="h-14 w-14 rounded-md object-cover"
+                />
+              ) : null}
+              <span className="text-sm font-medium text-gray-800">
+                {product.item_name || product.name || 'Product'}
+                {' '}× {entry.quantity || 1}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      <label className="mt-4 block text-sm font-medium text-gray-700">
+        {action === 'return' ? 'Reason for return' : 'Complaint details'}
+      </label>
+      <textarea
+        value={details}
+        onChange={event => setDetails(event.target.value)}
+        rows={3}
+        placeholder={
+          action === 'return'
+            ? 'Why do you want to return this product?'
+            : 'Describe the problem with this product...'
+        }
+        className="mt-2 w-full rounded-lg border border-gray-300 p-3 text-sm"
+      />
+
+      <Button
+        className="mt-4 w-full"
+        disabled={!selectedProductId || !details.trim() || submitting}
+        onClick={submit}
+      >
+        {submitting
+          ? 'Submitting...'
+          : action === 'return'
+            ? 'Submit return request'
+            : 'Submit complaint'}
+      </Button>
+    </div>
+  )
+}
+
+export const ReturnProductForm = ({ order }: any) => (
+  <ProductRequestForm order={order} action="return" />
+)
+
+export const ComplaintProductForm = ({ order }: any) => (
+  <ProductRequestForm order={order} action="complaint" />
+)
+
 export const CardComponent = ({ children }: { children?: any[] }) => (
   <div className="flex flex-col w-full bg-white rounded-lg p-4 shadow-md mt-2">
     {children ? (
@@ -294,15 +458,272 @@ export const CardComponent = ({ children }: { children?: any[] }) => (
   </div>
 )
 
-export const CarouselComponent = ({ children }: { children?: any[] }) => (
-  <div className="flex space-x-2 overflow-x-auto w-full pb-3">
-    {children
-      ? children.map((child: any, index: number) => (
-          <React.Fragment key={index}>{getComponent(child)}</React.Fragment>
-        ))
-      : null}
-  </div>
-)
+export const CarouselComponent = ({ children }: { children?: any[] }) => {
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([])
+  const [sortBy, setSortBy] = React.useState<'name' | 'price' | 'weight'>('price')
+  const [sortDirection, setSortDirection] = React.useState<'asc' | 'desc'>('asc')
+  const [chartMetric, setChartMetric] = React.useState<'price' | 'weight'>('price')
+
+  const products = children || []
+
+  const selectedProducts = products
+    .filter(product => selectedIds.includes(String(product.id)))
+    .sort((a, b) => {
+      let comparison = 0
+
+      if (sortBy === 'name') {
+        comparison = String(a.item_name || '').localeCompare(String(b.item_name || ''))
+      } else {
+        const aValue = Number(a[sortBy])
+        const bValue = Number(b[sortBy])
+
+        comparison =
+          (Number.isFinite(aValue) ? aValue : Number.MAX_SAFE_INTEGER) -
+          (Number.isFinite(bValue) ? bValue : Number.MAX_SAFE_INTEGER)
+      }
+
+      return sortDirection === 'asc' ? comparison : -comparison
+    })
+
+  const toggleCompare = (id: string) => {
+    const productId = String(id)
+
+    setSelectedIds(current => {
+      if (current.includes(productId)) {
+        return current.filter(item => item !== productId)
+      }
+
+      if (current.length >= 4) return current
+
+      return [...current, productId]
+    })
+  }
+
+  const chartData = selectedProducts.map(product => ({
+    label: product.item_name || 'Product',
+    value: Number(product[chartMetric])
+  })).filter(item => Number.isFinite(item.value))
+
+  return (
+    <div className="w-full">
+      <div className="flex gap-3 overflow-x-auto w-full pb-4">
+        {products.map((child, index) => (
+          <React.Fragment key={child.id || index}>
+            {getComponent({
+              ...child,
+              isCompared: selectedIds.includes(String(child.id)),
+              onCompareToggle: toggleCompare
+            })}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div className="mt-3 rounded-xl border border-border bg-card text-card-foreground p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-semibold text-sm">Product comparison</h3>
+            <p className="text-xs text-muted-foreground mt-1">
+              Select 2 to 4 products. Selected: {selectedIds.length}/4
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              disabled={selectedIds.length < 2}
+              onClick={() => {
+                document.getElementById('product-comparison-table')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'nearest'
+                })
+              }}
+            >
+              Compare Selected ({selectedIds.length})
+            </Button>
+
+            {selectedIds.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setSelectedIds([])}
+              >
+                Clear
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {selectedIds.length === 1 && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            Select one more product to compare.
+          </p>
+        )}
+
+        {selectedProducts.length >= 2 && (
+          <div id="product-comparison-table" className="mt-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h4 className="font-semibold text-sm">
+                Selected products comparison
+              </h4>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-xs text-muted-foreground" htmlFor="compare-sort">
+                  Sort by
+                </label>
+
+                <select
+                  id="compare-sort"
+                  value={sortBy}
+                  onChange={event => setSortBy(event.target.value as 'name' | 'price' | 'weight')}
+                  className="rounded-md border border-border bg-background text-foreground px-2 py-2 text-xs"
+                >
+                  <option value="price">Price</option>
+                  <option value="weight">Weight</option>
+                  <option value="name">Product name</option>
+                </select>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSortDirection(current => current === 'asc' ? 'desc' : 'asc')}
+                >
+                  {sortDirection === 'asc' ? '↑ Ascending' : '↓ Descending'}
+                </Button>
+              </div>
+            </div>
+
+            <div className="w-full overflow-x-auto rounded-lg border border-border">
+              <table className="w-full min-w-[540px] text-xs border-collapse">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="p-3 text-left font-semibold">Specification</th>
+                    {selectedProducts.map((product, index) => (
+                      <th key={product.id || index} className="p-3 text-left font-semibold min-w-36">
+                        {product.item_name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    {
+                      label: 'Price',
+                      value: (product: any) =>
+                        typeof product.price === 'number'
+                          ? `$${product.price.toFixed(2)}`
+                          : 'Not available'
+                    },
+                    {
+                      label: 'Weight',
+                      value: (product: any) =>
+                        product.weight != null
+                          ? `${product.weight} kg`
+                          : 'Not available'
+                    },
+                    {
+                      label: 'Dimensions',
+                      value: (product: any) =>
+                        product.dimensions || 'Not available'
+                    }
+                  ].map(row => (
+                    <tr key={row.label} className="border-b border-border last:border-0">
+                      <td className="p-3 font-medium whitespace-nowrap">{row.label}</td>
+                      {selectedProducts.map((product, index) => (
+                        <td key={product.id || index} className="p-3">
+                          {row.value(product)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {chartData.length >= 2 && (
+              <div className="mt-5 rounded-xl border border-border bg-background p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div>
+                    <h4 className="font-semibold text-sm">
+                      Selected products — {chartMetric === 'price' ? 'Price' : 'Weight'} comparison
+                    </h4>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Compare the selected products visually.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <label htmlFor="chart-metric" className="text-xs text-muted-foreground">
+                      Compare by
+                    </label>
+                    <select
+                      id="chart-metric"
+                      value={chartMetric}
+                      onChange={event => setChartMetric(event.target.value as 'price' | 'weight')}
+                      className="rounded-md border border-border bg-background text-foreground px-3 py-2 text-xs"
+                    >
+                      <option value="price">Price ($)</option>
+                      <option value="weight">Weight (kg)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <ChartContainer
+                  config={getChartConfig()}
+                  className="h-[320px] w-full"
+                >
+                  <BarChart
+                    accessibilityLayer
+                    data={chartData}
+                    margin={{ top: 12, right: 12, left: 4, bottom: 65 }}
+                  >
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                    <XAxis
+                      dataKey="label"
+                      tickLine={false}
+                      axisLine={false}
+                      interval={0}
+                      angle={-25}
+                      textAnchor="end"
+                      height={75}
+                      tick={{ fontSize: 10 }}
+                    />
+                    <YAxis
+                      width={55}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip
+                      cursor={{ fill: 'hsl(var(--muted))', opacity: 0.35 }}
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px',
+                        color: 'hsl(var(--foreground))'
+                      }}
+                      formatter={(value) => [
+                        chartMetric === 'price'
+                          ? `$${Number(value).toFixed(2)}`
+                          : `${Number(value).toFixed(2)} kg`,
+                        chartMetric === 'price' ? 'Price' : 'Weight'
+                      ]}
+                    />
+                    <Bar
+                      dataKey="value"
+                      name="Price"
+                      fill="var(--color-value)"
+                      radius={[6, 6, 0, 0]}
+                      barSize={42}
+                    />
+                  </BarChart>
+                </ChartContainer>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export const componentsMap = {
   card: CardComponent,
@@ -312,6 +733,8 @@ export const componentsMap = {
   table: TableComponent,
   item: ItemComponent,
   order: OrderComponent,
-  cancellation_form: CancellationForm
+  cancellation_form: CancellationForm,
+  return_product_form: ReturnProductForm,
+  complaint_product_form: ComplaintProductForm
   // update componentsMap to match components passed to generate_ui
 }
