@@ -1,128 +1,220 @@
-# Conversational Assistant Demo with Structured Outputs
+# Conversational E-commerce Assistant
 
-## Overview
+An AI-powered conversational e-commerce application that allows users to explore products, compare items, manage their shopping cart, and handle customer service requests through a natural language chat interface.
 
-This repository contains a highly customizable demo app for a Structured Outputs assistant.
+The application combines conversational AI with interactive UI components to create a more intuitive and engaging shopping experience.
 
-The assistant uses Structured Outputs with tools, making reliable workflows possible, including when there are multiple steps.
+## ✨ Key Features
 
-It also showcases how to do generative UI, using Structured Outputs to reliably generate components that will be rendered recursively.
+### 1. AI-Powered Conversational Assistant
+- Interact with the shopping assistant using natural language.
+- Search and discover products through conversations.
+- Ask follow-up questions about products.
+- Receive relevant product recommendations and information.
 
-![Conversational Assistant Demo](./public/screenshot.jpg)
+### 2. Interactive Product Browsing
+- Display products using dynamic product cards.
+- View detailed product information.
+- Explore product images, descriptions, and prices.
+- Display product information in structured tables.
 
-## Features
+### 3. Product Comparison
+- Select multiple products for comparison.
+- Compare product prices and weights.
+- Sort products by price or weight.
+- View comparisons through interactive bar charts.
+- Switch between price and weight chart views.
 
-- Multi-turn conversation handling
-- Automatic tool execution
-- Streaming responses and function calls
-- Streaming generative UI
+### 4. Shopping Cart Management
+- Add products to the shopping cart.
+- Increase or decrease product quantities.
+- Remove individual products.
+- Clear the entire cart.
+- Calculate the cart subtotal automatically.
+- Maintain cart data using browser local storage.
 
-## How to run
+### 5. Order Management
+- View available demo orders.
+- Explore individual order details.
+- View order IDs, dates, prices, products, and statuses.
 
-1. Clone the repository:
+### 6. Customer Service Workflows
+- Submit product return requests.
+- Register customer complaints.
+- Handle order cancellation requests.
+- Display updated demo order statuses.
 
-   ```bash
-   git clone https://github.com/openai/structured-outputs-samples.git
-   cd conversational-assistant
-   ```
+### 7. User Interface
+- Dark mode and light mode.
+- Responsive layout.
+- Interactive UI components.
+- Dynamic product cards, charts, tables, and forms.
 
-2. Install dependencies:
+---
 
-   ```bash
-   npm i
-   ```
+## 🛠️ Technology Stack
 
-3. Set up your environment:
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js, React.js |
+| Programming Language | TypeScript |
+| Styling | Tailwind CSS |
+| AI Integration | Google Gemini API |
+| API Integration | OpenAI-compatible API client |
+| Data Visualization | Recharts |
+| State Management | Zustand |
+| Browser Storage | Local Storage |
+| Version Control | Git and GitHub |
 
-   ```bash
-   export OPENAI_API_KEY=your-api-key
-   ```
+---
 
-   Or create a `.env` file in the `conversational-assistant` folder containing:
+## 🏗️ Project Architecture
 
-   ```bash
-   OPENAI_API_KEY=<your-api-key>
-   ```
+The application follows a component-based architecture.
 
-4. Run the demo
+```text
+conversational-assistant/
+│
+├── app/
+│   └── api/
+│       └── tools/
+│
+├── components/
+│   ├── chat.tsx
+│   ├── cart-drawer.tsx
+│   └── ...
+│
+├── config/
+│   ├── data/
+│   ├── ui/
+│   ├── components-definition.ts
+│   ├── functions.ts
+│   ├── tools-list.ts
+│   ├── user-actions.ts
+│   └── constants.ts
+│
+├── lib/
+│   ├── assistant.ts
+│   ├── tools/
+│   └── ...
+│
+├── public/
+│
+├── .env
+├── .gitignore
+├── package.json
+└── README.md
+```
 
-   ```bash
-   npm run dev
-   ```
+### How It Works
 
-   The app will be available at [`http://localhost:3000`](http://localhost:3000).
+1. The user sends a message through the chat interface.
+2. The application processes the conversation.
+3. The AI assistant interprets the user's request.
+4. Relevant tools are invoked when required.
+5. The application generates appropriate interactive UI components.
+6. Users interact with the displayed products, charts, tables, and forms.
+7. Shopping cart and selected demo application data are maintained through browser storage where implemented.
 
-### Demo Flow
+---
 
-To try the demo, you can follow this flow.
-/!\ Wait until the assistant is done replying before sending a new message.
+## ⚙️ Installation and Setup
 
-1. Tell the assistant you would like to return an order (Ex: "Hi I'd like to return my order")
+### Prerequisites
 
-The assistant will call the `get_orders` tool to fetch the list of orders.
+- Node.js
+- npm
+- Google Gemini API key
+- Git
 
-It will then display the list of orders in a carousel, and ask you which order you want to return.
+### 1. Clone the Repository
 
-2. Choose any order in the list by clicking on the "Select order" button
+```bash
+git clone https://github.com/gangothri115/conversational-assistant.git
+```
 
-The assistant will then ask ask what the problem is to file a claim.
+### 2. Navigate to the Project Directory
 
-3. Tell the assistant that one of the order items is damaged (Ex: "The quantum processor is damaged")
+```bash
+cd conversational-assistant
+```
 
-At this point, the assistant will call the `file_claim` tool to file the claim and then create a return with the `create_return` tool before confirming the return has been created.
+### 3. Install Dependencies
 
-4. Ask the assistant which products are in store (Ex: "Which products do you have in store?")
+```bash
+npm install
+```
 
-The assistant will call the `get_products` tool to fetch the list of available products.
+### 4. Configure Environment Variables
 
-It will then display the list of products in a carousel, and ask you if you'd like more information.
+Create a `.env` file in the project root directory.
 
-5. Ask to see an overview of a numerical value (Ex: "Can you give me an overview of their weights?")
+Add your Gemini API key:
 
-The assistant should display the answer in a bar chart.
+```env
+GEMINI_API_KEY=your_gemini_api_key
+```
 
-6. Ask to compare other values (Ex: "Can you compare prices and dimensions?")
+Replace the placeholder with your own API key.
 
-The assistant should display the answer in a table.
+**Important:** Never expose API keys in frontend code or commit your `.env` file to GitHub.
 
-7. Ask for more details about a given product (Ex: "Can you tell me more about the CryoEngine cooling module?")
+### 5. Start the Development Server
 
-The assistant should display the answer in table.
+```bash
+npm run dev
+```
 
-8. Ask if you can add this item to your cart (Ex: "Can you add it to my cart?")
+Open the following address in your browser:
 
-The assistant will call the `add_to_cart` tool to add the product to the cart and you will see a custom tool result component displayed.
+```text
+http://localhost:3000
+```
 
-## Customization
+### 6. Create a Production Build
 
-This demo app can be easily customized by modifying the files located in the `config` directory, as well as the API routes (you shouldn't need to update the `/turn_response` route).
+```bash
+npm run build
+```
 
-Here are the customization options:
+---
 
-### Components
+## 🔐 Security Considerations
 
-You can customize components and their parameters used by the `generate_ui` tool by updating the `components-definition.ts` file.
+- Store API credentials in environment variables.
+- Keep sensitive configuration files out of version control.
+- Avoid exposing API keys in client-side code.
+- Validate user inputs and handle API errors appropriately.
 
-If you define new components, you should update `ui/components.tsx` to add React components that will be used to display generated components with the `generate_ui` tool.
+---
 
-If components allow for user interactions, you can add these actions to the conversation history by following the example in `user-actions.ts`.
+## 🚀 Future Scope
 
-### Tools
+The application can be extended with:
 
-You can define the tools the assistant has access to by updating `tools-list.ts`. Make sure the tools have a valid schema.
+- User authentication and profile management.
+- Database integration for persistent user and order records.
+- Real product inventory and availability.
+- Payment gateway integration.
+- Real order processing and tracking.
+- Personalized product recommendations.
+- Advanced analytics and shopping insights.
 
-You should also update `functions.ts` with a function matching each tool, which will be called when the tool call is triggered.
+---
 
-If you want to customize how a tool result is displayed, you can update `ui/tool-results.tsx`.
+## 👩‍💻 Project Information
 
-### Assistant
+**Project Name:** Conversational E-commerce Assistant
 
-You can update the assistant's system prompt and the model used in `constants.ts`.
+**Category:** Artificial Intelligence / E-commerce
 
-You can also customize in this file the initial message shown in the chat.
+**Development Focus:** AI-powered conversational shopping experience with dynamic user interfaces.
 
-### Data
+**Repository:**  
+https://github.com/gangothri115/conversational-assistant
 
-This app uses demo data, defined in `data/demo-data.ts`. The corresponding data types are defined in `data/types.ts`.
+---
 
-Feel free to remove these files to fetch the data from your own source.
+## 📄 License
+
+This project is developed for educational and demonstration purposes.
