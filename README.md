@@ -9,7 +9,6 @@ The application combines conversational AI with interactive UI components to cre
 ### 1. AI-Powered Conversational Assistant
 - Interact with the shopping assistant using natural language.
 - Search and discover products through conversations.
-- Ask follow-up questions about products.
 - Receive relevant product recommendations and information.
 
 ### 2. Interactive Product Browsing
@@ -46,65 +45,21 @@ The application combines conversational AI with interactive UI components to cre
 
 ### 7. User Interface
 - Dark mode and light mode.
-- Responsive layout.
 - Interactive UI components.
 - Dynamic product cards, charts, tables, and forms.
 
----
 
-## 🛠️ Technology Stack
 
-| Category | Technologies |
-|---|---|
-| Frontend | Next.js, React.js |
-| Programming Language | TypeScript |
-| Styling | Tailwind CSS |
-| AI Integration | Google Gemini API |
-| API Integration | OpenAI-compatible API client |
-| Data Visualization | Recharts |
-| State Management | Zustand |
-| Browser Storage | Local Storage |
-| Version Control | Git and GitHub |
+### Key Technologies
 
----
+- **Frontend:** Next.js, React.js, TypeScript, Tailwind CSS
+- **AI Integration:** Google Gemini API, OpenAI SDK
+- **State Management:** Zustand
+- **Data Visualization:** Recharts
+- **Storage:** Browser Local Storage
+- **Backend:** Next.js API Routes / Route Handlers
+- **Development Tools:** Node.js, npm, Git, GitHub
 
-## 🏗️ Project Architecture
-
-The application follows a component-based architecture.
-
-```text
-conversational-assistant/
-│
-├── app/
-│   └── api/
-│       └── tools/
-│
-├── components/
-│   ├── chat.tsx
-│   ├── cart-drawer.tsx
-│   └── ...
-│
-├── config/
-│   ├── data/
-│   ├── ui/
-│   ├── components-definition.ts
-│   ├── functions.ts
-│   ├── tools-list.ts
-│   ├── user-actions.ts
-│   └── constants.ts
-│
-├── lib/
-│   ├── assistant.ts
-│   ├── tools/
-│   └── ...
-│
-├── public/
-│
-├── .env
-├── .gitignore
-├── package.json
-└── README.md
-```
 
 ### How It Works
 
