@@ -177,7 +177,7 @@ export const ItemComponent = ({
         Compare
       </label>
 
-      <Button size="sm" onClick={() => addToCart(id, item_name)}>
+      <Button size="sm" onClick={() => addToCart(id, item_name, price, primary_image)}>
         Add to cart
       </Button>
     </div>
@@ -187,8 +187,8 @@ export const ItemComponent = ({
 export const OrderComponent = ({
   id, total, date, status, products, action = 'view'
 }: any) => (
-  <div className="flex flex-col gap-2 mb-3">
-    <div className="flex flex-col justify-between rounded-lg border bg-white p-4 w-[min(90vw,24rem)] min-h-72 flex-shrink-0">
+  <div className="flex w-full min-w-0 flex-col gap-2 mb-3">
+    <div className="flex w-full min-w-0 flex-col justify-between rounded-lg border bg-white p-4 min-h-72">
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between text-gray-800">
           <div className="flex items-center gap-2">
@@ -203,7 +203,7 @@ export const OrderComponent = ({
         </div>
         <div className="flex flex-col gap-2 mt-2">
           {products?.map((product: any, index: number) => (
-            <div className="flex items-center gap-2" key={index}>
+            <div className="flex min-w-0 items-center gap-2" key={index}>
               <div className="aspect-h-1 aspect-w-1 w-16 h-16 overflow-hidden rounded-lg bg-gray-100 border border-gray-200 xl:aspect-h-8 xl:aspect-w-7">
                 {product.item?.primary_image &&
                 product.item.primary_image.match(
@@ -219,7 +219,7 @@ export const OrderComponent = ({
                 )}
               </div>
 
-              <div className="text-xs text-gray-600 flex-1 text-ellipsis text-nowrap overflow-hidden">
+              <div className="min-w-0 flex-1 text-xs text-gray-600 break-words overflow-hidden">
                 <span className="text-ellipsis">
                   {product.item?.item_name ?? ''}
                 </span>
@@ -227,7 +227,7 @@ export const OrderComponent = ({
                   x {product.quantity ?? ''}
                 </span>
               </div>
-              <div className="text-xs font-semibold text-gray-800">
+              <div className="shrink-0 text-xs font-semibold text-gray-800">
                 $ {product.item?.price ?? ''}
               </div>
             </div>
@@ -257,9 +257,10 @@ export const CancellationForm = ({ order }: any) => {
   const [reason, setReason] = React.useState('')
   const [confirmed, setConfirmed] = React.useState(false)
   const [submitting, setSubmitting] = React.useState(false)
+  const alreadyCancelled = String(order.status).toLowerCase() === 'cancelled'
 
   const submitCancellation = async () => {
-    if (!reason.trim() || !confirmed || submitting) return
+    if (alreadyCancelled || !reason.trim() || !confirmed || submitting) return
     setSubmitting(true)
     try {
       await cancelOrder(order.id, reason.trim())
@@ -274,7 +275,9 @@ export const CancellationForm = ({ order }: any) => {
         Confirm order cancellation
       </h3>
       <p className="mt-1 text-sm text-gray-500">
-        Review your order and provide a reason before cancelling.
+        {alreadyCancelled
+          ? 'This order has already been cancelled.'
+          : 'Review your order and provide a reason before cancelling.'}
       </p>
 
       <div className="mt-4 rounded-lg bg-gray-50 p-4">
@@ -315,10 +318,10 @@ export const CancellationForm = ({ order }: any) => {
 
       <button
         onClick={submitCancellation}
-        disabled={!reason.trim() || !confirmed || submitting}
+        disabled={alreadyCancelled || !reason.trim() || !confirmed || submitting}
         className="mt-5 w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-300"
       >
-        {submitting ? 'Submitting...' : 'Cancel Order'}
+        {alreadyCancelled ? 'Already Cancelled' : submitting ? 'Submitting...' : 'Cancel Order'}
       </button>
     </div>
   )
@@ -337,6 +340,8 @@ const ProductRequestForm = ({
   )
   const [details, setDetails] = React.useState('')
   const [submitting, setSubmitting] = React.useState(false)
+  const [submitted, setSubmitted] = React.useState(false)
+  const [errorMessage, setErrorMessage] = React.useState('')
   const submittedRef = React.useRef(false)
 
   const selectedProduct = products.find(
@@ -348,6 +353,7 @@ const ProductRequestForm = ({
     if (!selectedProductId || !details.trim() || submitting || submittedRef.current) return
     submittedRef.current = true
     setSubmitting(true)
+    setErrorMessage('')
     try {
       await submitProductRequest(
         order.id,
@@ -356,9 +362,12 @@ const ProductRequestForm = ({
         action,
         details.trim()
       )
+      setSubmitted(true)
     } catch (error) {
       submittedRef.current = false
-      throw error
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Submission failed. Please try again.'
+      )
     } finally {
       setSubmitting(false)
     }
@@ -423,16 +432,32 @@ const ProductRequestForm = ({
         className="mt-2 w-full rounded-lg border border-gray-300 p-3 text-sm"
       />
 
+      {submitted && (
+        <div className="mt-4 rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-800">
+          {action === 'return'
+            ? 'Return request submitted successfully!'
+            : 'Complaint submitted successfully!'}
+        </div>
+      )}
+
+      {errorMessage && (
+        <div className="mt-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+          {errorMessage}
+        </div>
+      )}
+
       <Button
         className="mt-4 w-full"
-        disabled={!selectedProductId || !details.trim() || submitting}
+        disabled={!selectedProductId || !details.trim() || submitting || submitted}
         onClick={submit}
       >
         {submitting
           ? 'Submitting...'
-          : action === 'return'
-            ? 'Submit return request'
-            : 'Submit complaint'}
+          : submitted
+            ? 'Submitted'
+            : action === 'return'
+              ? 'Submit return request'
+              : 'Submit complaint'}
       </Button>
     </div>
   )
@@ -503,6 +528,21 @@ export const CarouselComponent = ({ children }: { children?: any[] }) => {
     label: product.item_name || 'Product',
     value: Number(product[chartMetric])
   })).filter(item => Number.isFinite(item.value))
+
+  // Orders use the carousel layout without product comparison controls.
+  const isOrderCarousel = products.some(child => child.name === 'order')
+
+  if (isOrderCarousel) {
+    return (
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+        {products.map((child, index) => (
+          <div key={child.id || index} className="w-full min-w-0">
+            {getComponent(child)}
+          </div>
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div className="w-full">

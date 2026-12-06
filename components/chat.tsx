@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import ToolCall from './tool-call'
 import Message from './message'
 import ThemeToggle from './theme-toggle'
+import CartDrawer from './cart-drawer'
 
 interface ChatProps {
   items: Item[]
@@ -25,11 +26,12 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage }) => {
 
   return (
     <div className="flex justify-center items-center size-full bg-[#10131b] text-[#dce1eb]">
-      <div className="flex grow flex-col h-full max-w-[750px] gap-2">
-        <div className="flex justify-end px-5 pt-3">
+      <div className="flex h-full min-h-0 grow flex-col max-w-[750px] gap-2">
+        <div className="flex justify-end items-center gap-2 px-5 pt-3">
+          <CartDrawer />
           <ThemeToggle />
         </div>
-        <div className="h-[90vh] overflow-y-scroll px-10">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 md:px-10">
           <div className="space-y-1 pt-4 ">
             {items.map((item, index) => (
               <React.Fragment key={index}>
@@ -72,7 +74,7 @@ const Chat: React.FC<ChatProps> = ({ items, onSendMessage }) => {
           </div>
         )}
 
-        <div className="flex-1 p-4 px-4 md:px-10">
+        <div className="shrink-0 p-4 px-4 md:px-10">
           <div className="flex items-center">
             <div className="flex w-full items-center">
               <div className="flex w-full flex-col gap-1.5 rounded-[26px] border border-[#394153] p-1.5 transition-colors bg-[#202532] shadow-lg">

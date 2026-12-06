@@ -71,6 +71,11 @@ export const components = [
         type: 'string',
         description: 'Date of the order in format YYYY-MM-DD.'
       },
+      action: {
+        type: 'string',
+        enum: ['view', 'return', 'complaint', 'cancel'],
+        description: 'The requested action for this order.'
+      },
       products: {
         type: 'array',
         items: {

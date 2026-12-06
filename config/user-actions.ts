@@ -19,28 +19,47 @@ const addUserActionToContext = async (message: string) => {
   await processMessages()
 }
 
-export const addToCart = async (productId: string, productName: string) => {
+export const addToCart = async (
+  productId: string,
+  productName: string,
+  price?: number,
+  image?: string
+) => {
   if (typeof window === 'undefined') return
 
   const parameters = {
     items: [{ productId, quantity: 1 }]
   }
 
-  // Execute the add_to_cart tool
-  const result = await handleTool('add_to_cart', parameters)
+  await handleTool('add_to_cart', parameters)
 
-  // Keep a demo cart in browser storage
-  const cart = JSON.parse(localStorage.getItem('demo-cart') || '[]')
+  let cart: any[] = []
+  try {
+    cart = JSON.parse(localStorage.getItem('demo-cart') || '[]')
+    if (!Array.isArray(cart)) cart = []
+  } catch {
+    cart = []
+  }
+
   const existing = cart.find((item: any) => item.id === productId)
 
-  if (existing) existing.quantity += 1
-  else cart.push({
-    id: productId,
-    name: productName || 'Product',
-    quantity: 1
-  })
+  if (existing) {
+    existing.quantity += 1
+    if (typeof price === 'number') existing.price = price
+    if (image) existing.image = image
+    if (productName) existing.name = productName
+  } else {
+    cart.push({
+      id: productId,
+      name: productName || 'Product',
+      price: typeof price === 'number' ? price : 0,
+      image: image || '',
+      quantity: 1
+    })
+  }
 
   localStorage.setItem('demo-cart', JSON.stringify(cart))
+  window.dispatchEvent(new Event('demo-cart-updated'))
 
   const store = useConversationStore.getState()
   store.addChatMessage({
@@ -152,21 +171,28 @@ export const submitProductRequest = async (
 }
 
 export const cancelOrder = async (orderId: string, reason: string) => {
-  const store = useConversationStore.getState()
+  if (typeof window === 'undefined') return
 
+  const storageKey = 'demo-order-statuses'
+  const savedStatuses = JSON.parse(localStorage.getItem(storageKey) || '{}')
+
+  if (savedStatuses[orderId] === 'cancelled') {
+    const message = `Order ${orderId} is already cancelled.`
+    useConversationStore.getState().addChatMessage({
+      type: 'message',
+      role: 'assistant',
+      content: message
+    })
+    return
+  }
+
+  savedStatuses[orderId] = 'cancelled'
+  localStorage.setItem(storageKey, JSON.stringify(savedStatuses))
+
+  const store = useConversationStore.getState()
   const userMessage = `Cancellation requested for order ${orderId}. Reason: ${reason}`
   const successMessage =
-    `Your cancellation request for order ${orderId} has been submitted successfully. This is a demo confirmation.`
-
-  store.addConversationItem({
-    role: 'user',
-    content: `[APP CONTEXT] ${userMessage}`
-  })
-
-  store.addConversationItem({
-    role: 'assistant',
-    content: successMessage
-  })
+    `Order ${orderId} has been marked as cancelled in this demo. Your updated order status is Cancelled.`
 
   store.addChatMessage({
     type: 'message',

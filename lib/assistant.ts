@@ -138,7 +138,9 @@ export const processMessages = async () => {
     }
     // Handle streaming tool call
     else if (event === 'function_arguments_delta') {
-      functionArguments += data.arguments || ''
+      // The API currently sends the complete arguments in one event.
+      // Replace rather than append to avoid duplicating the JSON.
+      functionArguments = data.arguments || ''
       let parsedFunctionArguments = {}
       if (functionArguments.length > 0) {
         parsedFunctionArguments = parse(functionArguments)
@@ -208,19 +210,21 @@ export const processMessages = async () => {
     // Handle tool call execution
     else if (event === 'function_arguments_done') {
       // Get tool call result
+      const completedArguments = data.arguments || functionArguments
       const toolCallResult = await handleTool(
         data.name,
-        parse(functionArguments)
+        parse(completedArguments)
       )
 
       // Update chat messages
-      const lastItemIndex = chatMessages.length - 1
-      if (
-        chatMessages[lastItemIndex] &&
-        chatMessages[lastItemIndex].type === 'function_call'
-      ) {
-        chatMessages[lastItemIndex].status = 'completed'
-        chatMessages[lastItemIndex].output = JSON.stringify(toolCallResult)
+      const matchingCall = [...chatMessages].reverse().find(
+        (item: any) =>
+          item.type === 'function_call' && item.id === data.callId
+      )
+
+      if (matchingCall?.type === 'function_call') {
+        matchingCall.status = 'completed'
+        matchingCall.output = JSON.stringify(toolCallResult)
       }
 
       setChatMessages([...chatMessages])
@@ -278,7 +282,10 @@ export const processMessages = async () => {
       // Automatically render order cards after fetching orders.
       else if (data.name === 'get_orders') {
         const latestUser = [...conversationItems].reverse().find(
-          (item: any) => item.role === 'user'
+          (item: any) =>
+            item.role === 'user' &&
+            typeof item.content === 'string' &&
+            !item.content.startsWith('[APP CONTEXT]')
         )
         const latestText = typeof latestUser?.content === 'string'
           ? latestUser.content.toLowerCase()
@@ -289,6 +296,10 @@ export const processMessages = async () => {
           /return|refund/i.test(latestText) ? 'return' :
           /cancel/i.test(latestText) ? 'cancel' : 'view'
 
+        const savedOrderStatuses =
+          typeof window !== 'undefined'
+            ? JSON.parse(localStorage.getItem('demo-order-statuses') || '{}')
+            : {}
         const orders = toolCallResult?.orders || []
 
         if (orders.length > 0) {
@@ -298,7 +309,7 @@ export const processMessages = async () => {
               name: 'order',
               id: order.id,
               total: order.total,
-              status: order.status,
+              status: savedOrderStatuses[order.id] || order.status,
               date: order.date,
               products: order.products,
               action: orderAction
